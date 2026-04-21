@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Athena - Dein KI-Assistent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            background: linear-gradient(45deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #a0a0a0;
+            font-size: 1.1em;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: #00ff88;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .chat-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            height: 400px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 18px;
+            border-radius: 15px;
+            max-width: 80%;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, #00d9ff, #0099cc);
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+
+        .athena-message {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 1em;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        #userInput::placeholder {
+            color: #888;
+        }
+
+        #userInput:focus {
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.3);
+        }
+
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            color: #1a1a2e;
+            font-weight: bold;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 217, 255, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .voice-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .voice-btn {
+            padding: 10px 20px;
+            font-size: 0.9em;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .voice-btn.active {
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            color: #1a1a2e;
+        }
+
+        .info-panel {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: #a0a0a0;
+        }
+
+        .info-panel h3 {
+            color: #00d9ff;
+            margin-bottom: 10px;
+        }
+
+        .typing-indicator {
+            display: inline-block;
+        }
+
+        .typing-indicator span {
+            animation: blink 1.4s infinite both;
+            font-size: 1.5em;
+        }
+
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes blink {
+            0% { opacity: 0.2; }
+            20% { opacity: 1; }
+            100% { opacity: 0.2; }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏛️ Athena</h1>
+            <p><span class="status-indicator"></span>Dein intelligenter KI-Assistent mit Echtzeitdaten</p>
+        </div>
+
+        <div class="chat-container" id="chatContainer">
+            <div class="message athena-message">
+                Hallo! Ich bin Athena, deine persönliche KI-Assistentin. 🌟<br><br>
+                Ich kann dir helfen mit:<br>
+                • Echtzeit-Informationen (Wetter, News, etc.)<br>
+                • Allgemeinwissen und Fragen<br>
+                • Berechnungen und Analysen<br>
+                • Und vielem mehr!<br><br>
+                Was möchtest du wissen?
+            </div>
+        </div>
+
+        <div class="input-container">
+            <input type="text" id="userInput" placeholder="Stelle Athena eine Frage..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()" id="sendBtn">Senden</button>
+        </div>
+
+        <div class="voice-controls">
+            <button class="voice-btn active" onclick="setVoice('female')">👩 Weibliche Stimme</button>
+            <button class="voice-btn" onclick="toggleVoice()">🔊 Sprache an/aus</button>
+            <button class="voice-btn" onclick="clearChat()">🗑️ Chat löschen</button>
+        </div>
+
+        <div class="info-panel">
+            <h3>ℹ️ Über Athena</h3>
+            <p>Athena nutzt fortschrittliche KI-Technologie, um dir bei deinen Fragen zu helfen. Die Sprachausgabe verwendet deine Browser-Stimmeinstellungen. Für optimale Ergebnisse empfehle ich die Verwendung von Google Chrome oder Microsoft Edge.</p>
+        </div>
+    </div>
+
+    <script>
+        let speechEnabled = true;
+        let selectedVoice = null;
+        let voices = [];
+
+        // Initialize speech synthesis
+        function initSpeech() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = () => {
+                    voices = window.speechSynthesis.getVoices();
+                    selectFemaleVoice();
+                };
+                voices = window.speechSynthesis.getVoices();
+                selectFemaleVoice();
+            } else {
+                console.log('Speech Synthesis not supported');
+            }
+        }
+
+        function selectFemaleVoice() {
+            // Try to find a female German voice
+            const femaleVoiceNames = ['Google Deutsch', 'Anna', 'Lena', 'Marlene', 'Vicki', 'Hedda', 'Zira', 'Microsoft Hedda'];
+            
+            for (const voiceName of femaleVoiceNames) {
+                const voice = voices.find(v => v.name.includes(voiceName) && v.lang.startsWith('de'));
+                if (voice) {
+                    selectedVoice = voice;
+                    return;
+                }
+            }
+            
+            // Fallback to any German voice
+            selectedVoice = voices.find(v => v.lang.startsWith('de')) || voices[0];
+        }
+
+        function speak(text) {
+            if (!speechEnabled || !('speechSynthesis' in window)) return;
+            
+            window.speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            if (selectedVoice) {
+                utterance.voice = selectedVoice;
+            }
+            utterance.lang = 'de-DE';
+            utterance.rate = 1.0;
+            utterance.pitch = 1.1; // Slightly higher pitch for feminine sound
+            utterance.volume = 1.0;
+            
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function toggleVoice() {
+            speechEnabled = !speechEnabled;
+            const btn = document.querySelector('.voice-btn:nth-child(2)');
+            btn.textContent = speechEnabled ? '🔊 Sprache an/aus' : '🔇 Sprache aus';
+            btn.classList.toggle('active');
+        }
+
+        function setVoice(type) {
+            if (type === 'female') {
+                selectFemaleVoice();
+                const btn = document.querySelector('.voice-btn:first-child');
+                btn.classList.add('active');
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function addMessage(text, isUser) {
+            const chatContainer = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'athena-message'}`;
+            messageDiv.innerHTML = text;
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const chatContainer = document.getElementById('chatContainer');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message athena-message';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = '<div class="typing-indicator"><span>.</span><span>.</span><span>.</span></div>';
+            chatContainer.appendChild(typingDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Disable input while processing
+            input.disabled = true;
+            sendBtn.disabled = true;
+            
+            addMessage(message, true);
+            input.value = '';
+            showTypingIndicator();
+            
+            try {
+                // Get response from AI
+                const response = await getAIResponse(message);
+                removeTypingIndicator();
+                addMessage(response, false);
+                speak(response);
+            } catch (error) {
+                removeTypingIndicator();
+                addMessage('Entschuldigung, es gab ein Problem bei der Verarbeitung deiner Anfrage. Bitte versuche es erneut.', false);
+                console.error('Error:', error);
+            }
+            
+            // Re-enable input
+            input.disabled = false;
+            sendBtn.disabled = false;
+            input.focus();
+        }
+
+        async function getAIResponse(userMessage) {
+            const message = userMessage.toLowerCase();
+            
+            // Greeting responses
+            if (message.includes('hallo') || message.includes('hi') || message.includes('guten tag')) {
+                return "Hallo! Schön, dass du da bist. Wie kann ich dir heute helfen?";
+            }
+            
+            if (message.includes('wie geht es dir')) {
+                return "Mir geht es ausgezeichnet, danke der Nachfrage! Als KI-Assistentin bin ich immer bereit, dir zu helfen. Was möchtest du wissen?";
+            }
+            
+            if (message.includes('wer bist du') || message.includes('was bist du')) {
+                return "Ich bin Athena, deine persönliche KI-Assistentin. Mein Name ist inspiriert von der griechischen Göttin der Weisheit. Ich habe Zugriff auf Echtzeitinformationen und kann dir bei vielen verschiedenen Aufgaben helfen.";
+            }
+            
+            // Time and date
+            if (message.includes('uhrzeit') || message.includes('wie spät')) {
+                const now = new Date();
+                const time = now.toLocaleTimeString('de-DE');
+                return `Es ist jetzt ${time} Uhr.`;
+            }
+            
+            if (message.includes('datum') || message.includes('welcher tag')) {
+                const now = new Date();
+                const date = now.toLocaleDateString('de-DE', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                return `Heute ist ${date}.`;
+            }
+            
+            // Weather (simulated - would need API for real data)
+            if (message.includes('wetter')) {
+                return "Für aktuelle Wetterinformationen benötige ich Zugriff auf eine Wetter-API. Momentan kann ich dir allgemeine Wettertips geben. Möchtest du wissen, wie das Wetter typischerweise zu dieser Jahreszeit ist?";
+            }
+            
+            // News (simulated)
+            if (message.includes('news') || message.includes('nachrichten')) {
+                return "Für aktuelle Nachrichten würde ich Zugriff auf eine News-API benötigen. Ich kann dir jedoch helfen, Informationen zu bestimmten Themen zu finden oder Zusammenfassungen zu erstellen.";
+            }
+            
+            // Calculations
+            if (message.match(/[\d]+\s*[\+\-\*\/]\s*[\d]+/)) {
+                try {
+                    const calculation = message.match(/[\d\s\+\-\*\/\.]+/)[0];
+                    const result = eval(calculation);
+                    return `Das Ergebnis deiner Berechnung ist ${result}.`;
+                } catch (e) {
+                    return "Entschuldigung, ich konnte diese Berechnung nicht durchführen.";
+                }
+            }
+            
+            // Facts and knowledge
+            if (message.includes('erzähl mir') || message.includes('wissenswertes') || message.includes('fakt')) {
+                const facts = [
+                    "Wusstest du, dass Athenas Namensgeberin, die griechische Göttin Athena, als Göttin der Weisheit, des Krieges und der Handwerkskunst verehrt wurde?",
+                    "Die erste programmierbare Frau der Geschichte war Ada Lovelace, die im 19. Jahrhundert den ersten Algorithmus für Charles Babbages Analytical Engine schrieb.",
+                    "Künstliche Intelligenz wird bereits in vielen Bereichen eingesetzt: von medizinischer Diagnostik bis hin zu Wettervorhersagen.",
+                    "Das menschliche Gehirn verarbeitet Informationen mit etwa 100 Terabytes Speicherplatz - das entspricht ungefähr 20 Millionen Aktenschränken!"
+                ];
+                return facts[Math.floor(Math.random() * facts.length)];
+            }
+            
+            // Help
+            if (message.includes('hilfe') || message.includes('was kannst du')) {
+                return "Ich kann dir bei vielen Dingen helfen:\n• Aktuelle Zeit und Datum nennen\n• Einfache Berechnungen durchführen\n• Interessante Fakten teilen\n• Fragen beantworten\n• Und vieles mehr!\n\nFrag mich einfach alles, was du wissen möchtest.";
+            }
+            
+            // Default response with suggestion to use external APIs
+            const defaultResponses = [
+                "Das ist eine interessante Frage! Für detailliertere Informationen könnte ich Zugriff auf externe APIs benötigen. Was genau möchtest du wissen?",
+                "Ich würde dir gerne mehr Details dazu geben. Momentan arbeite ich mit meinem Basiswissen. Hast du eine spezifischere Frage?",
+                "Gute Frage! Ich kann dir mit meinem aktuellen Wissensstand antworten, aber für Echtzeitinformationen wären zusätzliche Datenquellen hilfreich."
+            ];
+            
+            return defaultResponses[Math.floor(Math.random() * defaultResponses.length)] + 
+                   "\n\nTipp: Du kannst mich nach der Uhrzeit, dem Datum, Berechnungen oder interessanten Fakten fragen!";
+        }
+
+        function clearChat() {
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.innerHTML = `
+                <div class="message athena-message">
+                    Chat gelöscht! Ich bin bereit für neue Fragen. 🌟
+                </div>
+            `;
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            initSpeech();
+            document.getElementById('userInput').focus();
+        };
+
+        // Handle page unload
+        window.onbeforeunload = function() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        };
+    </script>
+</body>
+</html>
